@@ -1,0 +1,21 @@
+-- =============================================================================
+-- 03_storage_integration.sql        *** OPTIONAL - PRODUCTION (AWS S3) ***
+--
+-- The demo uses an internal stage (script 04) and does NOT need this file.
+-- In production, Snowflake reads the landing bucket through an IAM role, so no
+-- AWS keys are ever stored in code. Everything below is commented out because
+-- it needs your own AWS account values. Fill in the placeholders and uncomment.
+-- =============================================================================
+-- USE ROLE ACCOUNTADMIN;
+--
+-- CREATE STORAGE INTEGRATION IF NOT EXISTS s3_eod_int
+--   TYPE = EXTERNAL_STAGE
+--   STORAGE_PROVIDER = 'S3'
+--   ENABLED = TRUE
+--   STORAGE_AWS_ROLE_ARN = 'arn:aws:iam::<ACCOUNT_ID>:role/<SNOWFLAKE_READ_ROLE>'
+--   STORAGE_ALLOWED_LOCATIONS = ('s3://<YOUR_BUCKET>/eod/landing/');
+--
+-- -- Shows the Snowflake IAM user + external ID to put in the AWS role's trust policy:
+-- DESC INTEGRATION s3_eod_int;
+--
+-- GRANT USAGE ON INTEGRATION s3_eod_int TO ROLE SYSADMIN;

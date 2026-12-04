@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sample trades file for 2026-11-25.
+
+  Intentional errors (to demonstrate the pipeline's DQ checks):
+    T011  INVALID_QUANTITY  negative quantity (-50)
+    T012  INVALID_SIDE      " buy " normalises to BUY — this one passes (whitespace is tolerated)
+    T014  INVALID_SIDE      "HOLD" is not BUY or SELL
+    T017  NO_FX_RATE        CHF has no configured rate
+    T008  UNKNOWN_SECURITY  ISIN US88160R1014 (Tesla) is not in securities.csv
+    T003* DUPLICATE_TRADE_ID row_seq 2 is the first T003; row_seq 20 is the duplicate
+    T100  MISSING_FIELD + DUPLICATE_TRADE_ID
+          First occurrence (row_seq 21): missing ISIN  -> MISSING_FIELD
+          Second occurrence (row_seq 22): valid copy   -> DUPLICATE_TRADE_ID
+          Neither copy is published, demonstrating that a valid later copy
+          cannot rescue an earlier invalid one.
+
+  With MAX_REJECT_RATE = 0.05 (5%) and 24 input rows:
+    Row-DQ rejects : T011 (INVALID_QUANTITY), T014 (INVALID_SIDE),
+                     T003 duplicate (row_seq 20), T100 first (MISSING_FIELD),
+                     T100 second (DUPLICATE_TRADE_ID)  -> 5 rows
+    Referential-DQ : T008 (UNKNOWN_SECURITY), T017 (NO_FX_RATE) -> 2 rows
+    Total rejected : 7 / 24 = 29.2%  --> gate FIRES, batch status = FAILED_GATE
+
+  To see a SUCCESS run, raise the threshold before executing:
+    UPDATE ctrl.pipeline_config SET config_value = '0.40'
+    WHERE config_key = 'MAX_REJECT_RATE';
+  or remove the intentional-error trades and reset to the default.
+-->
+<trades batch_date="2026-11-25">
+  <!-- === Good trades (will be published) === -->
+  <trade id="T001"><isin>US0378331005</isin><quantity>100</quantity><price>190.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T002"><isin>US5949181045</isin><quantity>50</quantity><price>420.50</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T003"><isin>US02079K3059</isin><quantity>75</quantity><price>175.25</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T004"><isin>US46625H1005</isin><quantity>200</quantity><price>215.10</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T005"><isin>DE0007164600</isin><quantity>50</quantity><price>120.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T006"><isin>DE0007236101</isin><quantity>30</quantity><price>185.40</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T007"><isin>GB0005405286</isin><quantity>1000</quantity><price>6.50</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T009"><isin>GB0007980591</isin><quantity>500</quantity><price>4.80</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T010"><isin>JP3633400001</isin><quantity>100</quantity><price>2800</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <!-- T012: leading/trailing whitespace on side — normalised to BUY, passes -->
+  <trade id="T012"><isin>US5949181045</isin><quantity>25</quantity><price>421.00</price><side> buy </side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T013"><isin>DE0007164600</isin><quantity>20</quantity><price>119.50</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T015"><isin>US02079K3059</isin><quantity>30</quantity><price>176.00</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T016"><isin>GB0005405286</isin><quantity>400</quantity><price>6.55</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T018"><isin>GB0007980591</isin><quantity>250</quantity><price>4.85</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T019"><isin>JP3633400001</isin><quantity>50</quantity><price>2810</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T021"><isin>US0378331005</isin><quantity>20</quantity><price>190.50</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <trade id="T022"><isin>DE0007236101</isin><quantity>15</quantity><price>186.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+
+  <!-- === Row-DQ errors === -->
+  <!-- T011: INVALID_QUANTITY — negative value -->
+  <trade id="T011"><isin>US0378331005</isin><quantity>-50</quantity><price>191.00</price><side>SELL</side><trade_date>2026-11-25</trade_date></trade>
+  <!-- T014: INVALID_SIDE — "HOLD" is not BUY or SELL -->
+  <trade id="T014"><isin>US46625H1005</isin><quantity>10</quantity><price>216.00</price><side>HOLD</side><trade_date>2026-11-25</trade_date></trade>
+  <!-- T003 duplicate: row_seq 20; first T003 is at row_seq 3 above -->
+  <trade id="T003"><isin>US0378331005</isin><quantity>10</quantity><price>190.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <!-- T100 first: missing ISIN -> MISSING_FIELD -->
+  <trade id="T100"><isin></isin><quantity>5</quantity><price>190.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <!-- T100 second: valid copy but T100 already seen -> DUPLICATE_TRADE_ID -->
+  <trade id="T100"><isin>US0378331005</isin><quantity>5</quantity><price>190.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+
+  <!-- === Referential-DQ errors === -->
+  <!-- T008: UNKNOWN_SECURITY — Tesla ISIN not in securities.csv -->
+  <trade id="T008"><isin>US88160R1014</isin><quantity>40</quantity><price>250.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+  <!-- T017: NO_FX_RATE — CHF has no rate in curated.fx_rates -->
+  <trade id="T017"><isin>CH0038863350</isin><quantity>60</quantity><price>95.00</price><side>BUY</side><trade_date>2026-11-25</trade_date></trade>
+</trades>
